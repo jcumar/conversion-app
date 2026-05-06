@@ -1,0 +1,26 @@
+version: '3.9'
+
+services:
+
+  redis:
+    image: redis:7
+    container_name: conversion-redis
+    restart: always
+    ports:
+      - "6379:6379"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: conversion-app
+    restart: always
+    depends_on:
+      redis:
+        condition: service_started
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+
+    ports:
+      - "8080:8080"
